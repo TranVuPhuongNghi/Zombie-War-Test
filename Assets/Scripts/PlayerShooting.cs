@@ -1,0 +1,105 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+public class PlayerShooting : MonoBehaviour
+{
+    [SerializeField] private WeaponManager weaponManager;
+    [SerializeField] private PlayerAnimation playerAnimation;    
+    [SerializeField] private LayerMask targetLayerMask;
+
+    private IWeaponStrategy currentWeaponStrategy;
+    private WeaponVisual currentWeaponVisual;
+
+    private float nextTimeToFire = 0f;
+    private bool isAiming;
+
+    public bool IsAiming => isAiming;
+    // Start is called before the first frame update
+    void Start()
+    {
+        if(playerAnimation == null) playerAnimation = GetComponent<PlayerAnimation>();
+        if(weaponManager == null) weaponManager = GetComponent<WeaponManager>();
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        HandleAutoDrawGunWhenShootWithoutDrawFirst();
+
+        if (currentWeaponStrategy == null || !weaponManager.IsGunInHand) return;
+
+        HandleAiming();
+        HandleShooting();
+        HandleLoweringGun();
+    }
+
+    public void SetWeaponStrategy(IWeaponStrategy strategy, WeaponVisual visual)
+    {
+        currentWeaponStrategy = strategy;
+        currentWeaponVisual = visual;
+    }
+
+    public void ClearWeapon()
+    {
+        currentWeaponStrategy = null;
+        currentWeaponVisual = null;
+        if (isAiming)
+        {
+            isAiming = false;
+            playerAnimation.SetAimingState(false);
+        }
+    }
+
+    private void HandleAutoDrawGunWhenShootWithoutDrawFirst()
+    {
+        bool hasInput = Input.GetMouseButtonDown(0) || Input.GetMouseButton(1);
+
+        if (hasInput && !weaponManager.IsGunInHand)
+        {
+            weaponManager.AutoDrawGun();
+        }
+    }
+
+    private void HandleAiming()
+    {
+        bool isHoldingRightClick = Input.GetMouseButton(1);
+
+        bool aimInput = isHoldingRightClick || Input.GetMouseButton(0);
+
+        if(aimInput != isAiming)
+        {
+            isAiming = aimInput;
+            playerAnimation.SetAimingState(isAiming); // Aim 
+        }
+    }
+
+    private void HandleShooting()
+    {
+        bool isShootingInput = Input.GetMouseButtonDown(0);
+
+        if(isShootingInput && Time.time >= nextTimeToFire)
+        {
+            nextTimeToFire = Time.time + currentWeaponStrategy.WeaponData.cooldown;
+            // If haven't aim but want to shoot, change to aim before shoot 
+            if (!isAiming)
+            {
+                isAiming = true;
+                playerAnimation.SetAimingState(true);
+            }
+
+            playerAnimation.TriggerShoot(); // Shoot 
+
+            currentWeaponStrategy.ExecuteShoot(targetLayerMask, currentWeaponVisual); // Take Damage 
+        }
+    }
+
+    private void HandleLoweringGun()
+    {
+        if(!Input.GetMouseButton(0) && !Input.GetMouseButton(1) && isAiming)
+        {
+            isAiming = false;
+            playerAnimation.SetAimingState(false); // Holding 
+        }
+    } 
+}
