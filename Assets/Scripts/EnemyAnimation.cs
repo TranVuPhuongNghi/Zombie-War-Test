@@ -4,9 +4,9 @@ using UnityEngine;
 
 public class EnemyAnimation : CharacterAnimation
 {
-    private int attackTriggerHash = Animator.StringToHash("Attack");
+    private int attackTriggerHash = Animator.StringToHash("isAttacking");
 
-    private void HandleAttack()
+    public void TriggerAttackAnimation()
     {
         if (animator == null) return;
         animator.SetTrigger(attackTriggerHash);

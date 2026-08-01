@@ -7,8 +7,8 @@ public abstract class CharacterAnimation : MonoBehaviour
     [SerializeField] protected Animator animator;
 
     private int moveSpeedHash = Animator.StringToHash("Speed");
-    protected int hurtTriggerHash = Animator.StringToHash("Hurt");
-    private int dieTriggerHash = Animator.StringToHash("Die");
+    protected int hurtBaseHash = Animator.StringToHash("Base_Hurt");
+    private int dieTriggerHash = Animator.StringToHash("Dead");
 
     protected virtual void Start()
     {
@@ -25,12 +25,12 @@ public abstract class CharacterAnimation : MonoBehaviour
     public virtual void TriggerTakeDamageAnimation()
     {
         if (animator == null) return;
-        animator.SetTrigger(hurtTriggerHash);
+        animator.CrossFadeInFixedTime(hurtBaseHash, 0.2f, 0); 
     }
 
     public virtual void TriggerDieAnimation()
     {
         if (animator == null) return;
-        animator.SetTrigger(dieTriggerHash);
+        animator.CrossFadeInFixedTime(dieTriggerHash, 0.2f, 0);
     }
 }

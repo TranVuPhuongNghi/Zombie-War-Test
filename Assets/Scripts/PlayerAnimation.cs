@@ -6,10 +6,15 @@ public class PlayerAnimation : CharacterAnimation
 {
     [SerializeField] private float layerChangeDuration = 0.2f;
 
+    [SerializeField] private PlayerShooting playerShooting;
+
     private int drawHash = Animator.StringToHash("isDrawing");
     private int aimHash = Animator.StringToHash("isAiming");
     private int shootingTriggerHash = Animator.StringToHash("isShooting");
     private int throwingTriggerHash = Animator.StringToHash("isThrowing");
+
+    private readonly int holdingHurtHash = Animator.StringToHash("Holding_Hurt");
+    private readonly int aimHurtHash = Animator.StringToHash("Aim_Hurt");
 
     private int shootingLayerIndex;
     private Coroutine layerCoroutine;
@@ -25,7 +30,7 @@ public class PlayerAnimation : CharacterAnimation
         }
     }
 
-    public void TriggerDrawAnimation()
+    public void TriggerDrawingAnimation()
     {
         if (animator == null) return;
 
@@ -33,23 +38,59 @@ public class PlayerAnimation : CharacterAnimation
         animator.SetTrigger(drawHash);
     }
 
-    public void SetAimingState(bool isAiming)
+    public void SetAimingStateAnimation(bool isAiming)
     {
         if (animator == null) return;
         animator.SetBool(aimHash, isAiming);
     }
 
-    public void TriggerShoot()
+    public void TriggerShootingAnimation()
     {
         if (animator == null) return;
         animator.ResetTrigger(shootingTriggerHash);
         animator.SetTrigger(shootingTriggerHash);
     }
 
-    public void TriggerThrowGrenade()
+    public void TriggerThrowingAnimation()
     {
         if (animator == null) return;
         animator.SetTrigger(throwingTriggerHash);
+    }
+
+    public override void TriggerTakeDamageAnimation()
+    {
+        if (animator == null) return;
+
+        bool isHoldingGun = (shootingLayerIndex != -1) && (animator.GetLayerWeight(shootingLayerIndex) > 0.5f);
+
+        if (!isHoldingGun)
+        {
+            base.TriggerTakeDamageAnimation();
+        }
+        else if (!playerShooting.IsAiming)
+        {
+            animator.CrossFadeInFixedTime(holdingHurtHash, 0.2f, shootingLayerIndex);
+        }
+        else // AIM -> Animation Override 
+        {
+            animator.CrossFadeInFixedTime(aimHurtHash, 0.2f, shootingLayerIndex);
+        }
+    }
+
+    public override void TriggerDieAnimation() // OVERRIDE
+    {
+        if (TryGetComponent<CharacterController>(out var characterController))
+        {
+            characterController.enabled = false;
+        }
+
+        if (animator != null && shootingLayerIndex != -1)
+        {
+            if (layerCoroutine != null) StopCoroutine(layerCoroutine);
+            animator.SetLayerWeight(shootingLayerIndex, 0f);
+        }
+
+        base.TriggerDieAnimation();
     }
 
     public void UpdateAnimationOverride(AnimatorOverrideController overrideController)

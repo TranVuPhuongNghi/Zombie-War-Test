@@ -11,37 +11,55 @@ public class HealthSystem : MonoBehaviour, IDamageable
     public float CurrentHealth { get; private set; }
     public float MaxHealth => maxHealth;
 
-    private bool isDead = false;
+    public bool IsDead { get; private set; } = false;
 
     public event Action<float, float> OnHealthChange;
+    public event Action OnDeath;
+
+    void Start()
+    {
+        CurrentHealth = MaxHealth;
+
+        if (characterAnimation == null)
+        {
+            characterAnimation = GetComponent<CharacterAnimation>();
+        }
+    }
 
     public void TakeDamage(float damage)
     {
-        if(isDead) return;
+        if(IsDead) return;
 
         CurrentHealth -= damage;
-        CurrentHealth = Math.Clamp(CurrentHealth, 0f, MaxHealth);
+        CurrentHealth = Mathf.Clamp(CurrentHealth, 0f, MaxHealth);
 
         OnHealthChange?.Invoke(CurrentHealth, MaxHealth);
 
         Debug.Log($"{this.gameObject.name} took {damage} damage! CurrentHealth = {CurrentHealth}");
 
-        Hurt();
-
         if (CurrentHealth <= 0)
         {
             Die();
+        }
+        else
+        {
+            Hurt();
         }
     }
 
     private void Hurt()
     {
+        if (characterAnimation == null) return;
+
         characterAnimation.TriggerTakeDamageAnimation();
     }
 
     private void Die()
     {
-        isDead = true;
+        IsDead = true;
+
+        if (characterAnimation == null) return;
+
         characterAnimation.TriggerDieAnimation();
 
         if(TryGetComponent<Collider>(out var col))
@@ -49,25 +67,6 @@ public class HealthSystem : MonoBehaviour, IDamageable
             col.enabled = false;
         }
 
-        if(TryGetComponent<EnemyAnimation>(out EnemyAnimation enemy))
-        {
-            Destroy(enemy);
-        }
-    }
-
-    // Start is called before the first frame update
-    void Start()
-    {
-        CurrentHealth = MaxHealth;
-        if (characterAnimation == null)
-        {
-            characterAnimation = GetComponent<CharacterAnimation>();
-        }
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
+        OnDeath?.Invoke();
     }
 }

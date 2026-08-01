@@ -47,7 +47,7 @@ public class PlayerShooting : MonoBehaviour
         if (isAiming)
         {
             isAiming = false;
-            playerAnimation.SetAimingState(false);
+            playerAnimation.SetAimingStateAnimation(false);
         }
     }
 
@@ -70,7 +70,7 @@ public class PlayerShooting : MonoBehaviour
         if(aimInput != isAiming)
         {
             isAiming = aimInput;
-            playerAnimation.SetAimingState(isAiming); // Aim 
+            playerAnimation.SetAimingStateAnimation(isAiming); // Aim 
         }
     }
 
@@ -85,10 +85,10 @@ public class PlayerShooting : MonoBehaviour
             if (!isAiming)
             {
                 isAiming = true;
-                playerAnimation.SetAimingState(true);
+                playerAnimation.SetAimingStateAnimation(true);
             }
 
-            playerAnimation.TriggerShoot(); // Shoot 
+            playerAnimation.TriggerShootingAnimation(); // Shoot 
 
             currentWeaponStrategy.ExecuteShoot(targetLayerMask, currentWeaponVisual); // Take Damage 
         }
@@ -99,7 +99,7 @@ public class PlayerShooting : MonoBehaviour
         if(!Input.GetMouseButton(0) && !Input.GetMouseButton(1) && isAiming)
         {
             isAiming = false;
-            playerAnimation.SetAimingState(false); // Holding 
+            playerAnimation.SetAimingStateAnimation(false); // Holding 
         }
     } 
 }

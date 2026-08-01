@@ -6,6 +6,7 @@ TagManager:
   tags:
   - CinemachineTarget
   - FxTemporaire
+  - Enemy
   layers:
   - Default
   - TransparentFX

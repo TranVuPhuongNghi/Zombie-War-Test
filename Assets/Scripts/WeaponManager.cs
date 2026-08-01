@@ -100,14 +100,14 @@ public class WeaponManager : MonoBehaviour
         if (isGunInHand) // Gun On => Off
         {
             currentAction = WeaponAction.PutBack;
-            playerAnimation.SetAimingState(false);
-            playerAnimation.TriggerDrawAnimation();
+            playerAnimation.SetAimingStateAnimation(false);
+            playerAnimation.TriggerDrawingAnimation();
         }
         else // Gun Off => On 
         {
             currentAction = WeaponAction.Draw;
             playerAnimation.SetShootLayer(true); // Back to Shoot Layer 
-            playerAnimation.TriggerDrawAnimation();
+            playerAnimation.TriggerDrawingAnimation();
         }
     }
 
@@ -117,7 +117,7 @@ public class WeaponManager : MonoBehaviour
         {
             currentAction = WeaponAction.Draw;
             playerAnimation.SetShootLayer(true);
-            playerAnimation.TriggerDrawAnimation();
+            playerAnimation.TriggerDrawingAnimation();
         }
     }
 
@@ -140,8 +140,8 @@ public class WeaponManager : MonoBehaviour
             if(currentIndex != nextIndex) // If current != the index of oldWeapon about to change 
             {
                 currentAction = WeaponAction.Change;
-                playerAnimation.SetAimingState(false);
-                playerAnimation.TriggerDrawAnimation();
+                playerAnimation.SetAimingStateAnimation(false);
+                playerAnimation.TriggerDrawingAnimation();
             }
         }
 
@@ -157,7 +157,7 @@ public class WeaponManager : MonoBehaviour
             {
                 currentAction = WeaponAction.Draw;
                 playerAnimation.SetShootLayer(true);
-                playerAnimation.TriggerDrawAnimation();
+                playerAnimation.TriggerDrawingAnimation();
             }
         }
     }
