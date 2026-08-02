@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -5,6 +6,8 @@ using UnityEngine.AI;
 
 public class EnemyAISpawner : MonoBehaviour
 {
+    public static EnemyAISpawner Instance { get; private set; }
+
     [SerializeField] private GameObject enemyPrefab;
     [SerializeField] private Transform playerTransform;
 
@@ -22,6 +25,15 @@ public class EnemyAISpawner : MonoBehaviour
     private float spawnTimer;
 
     private Collider[] overlapHit = new Collider[5];
+
+    public event Action<int> OnEnemyCountChanged;
+    public int CurrentEnemyCount { get; private set; } = 0;
+
+    private void Awake()
+    {
+        if (Instance == null) Instance = this;
+        else Destroy(gameObject);
+    }
 
     private void Start()
     {
@@ -48,10 +60,10 @@ public class EnemyAISpawner : MonoBehaviour
     {
         result = Vector3.zero;
 
-        float randomAngle = Random.Range(-spawnAngleArc, spawnAngleArc);
+        float randomAngle = UnityEngine.Random.Range(-spawnAngleArc, spawnAngleArc);
         Vector3 direction = Quaternion.Euler(0, randomAngle, 0) * playerTransform.forward;
         Vector3 randomPoint = playerTransform.position + 
-            (direction * Random.Range(minSpawnDistance, maxSpawnDistance));
+            (direction * UnityEngine.Random.Range(minSpawnDistance, maxSpawnDistance));
 
         if (NavMesh.SamplePosition(randomPoint, out NavMeshHit hit, 2.0f, NavMesh.AllAreas))
         {
@@ -73,6 +85,10 @@ public class EnemyAISpawner : MonoBehaviour
             if(TryGetSpawnPosition(out Vector3 spawnPosition))
             {
                 SpawnEnemyAt(spawnPosition);
+
+                // Update EVENT for UI 
+                CurrentEnemyCount++;
+                OnEnemyCountChanged?.Invoke(CurrentEnemyCount);
             }
         }
     }

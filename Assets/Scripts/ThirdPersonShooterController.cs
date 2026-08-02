@@ -1,135 +1,67 @@
-﻿using Cinemachine;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class ThirdPersonShooterController : MonoBehaviour
 {
-    [SerializeField] private CinemachineFreeLook normalCamera;
-    [SerializeField] private CinemachineFreeLook aimCamera;
+    [SerializeField] private LayerMask aimAtColliderMask;
+    [SerializeField] private Transform debugTransform;
+    [SerializeField] private float rotateToAimDirectionSpeed;
+    [SerializeField] private float maxAimDistance = 100f;
 
     [SerializeField] private PlayerShooting playerShooting;
+    [SerializeField] private PlayerController playerController;
 
-    [SerializeField] private float defaultSensitivity = 2.5f;
-
-    [SerializeField] private float aimSensitivity = 1.0f;
-
-    [SerializeField] private bool invertY = false;
-
-    [SerializeField] private float minPitch = -30f;
-    [SerializeField] private float maxPitch = 70f;
-
-    [SerializeField] private int activePriority = 20;
-    [SerializeField] private int inactivePriority = 10;
-
-    private float yaw;
-    private float pitch;
-
-    private void Awake()
+    // Update is called once per frame
+    void Update()
     {
-        if (playerShooting == null)
+        Vector3 worldAimTarget = GetMouseToScreenPoint();
+        worldAimTarget.y = transform.position.y;
+
+        if (playerShooting.IsAiming)
         {
-            playerShooting = GetComponent<PlayerShooting>();
+            playerController.SetRotateWhenMoveByInput(false);
+            
+            Vector3 aimDirection = (worldAimTarget - transform.position).normalized;
+            aimDirection.y = 0;
+
+            if (aimDirection != Vector3.zero)
+            {
+                Quaternion targetRotation = Quaternion.LookRotation(aimDirection);
+
+                transform.rotation = Quaternion.Slerp
+                (transform.rotation, targetRotation, rotateToAimDirectionSpeed * Time.deltaTime);
+            }
         }
-
-        ValidateReferences();
-
-        InitializeCameraRotation();
-        DisableCinemachineInput();
-    }
-
-    private void Update()
-    {
-        if (playerShooting == null) return;
-
-        UpdateMouseRotation();
-        UpdateCameraRotation();
-    }
-
-    private void LateUpdate()
-    {
-        if (playerShooting == null) return;
-
-        UpdateCameraPriority();
-    }
-
-    private void ValidateReferences()
-    {
-        if (normalCamera == null)
+        else
         {
-            Debug.LogError("[ThirdPersonShooterController] Thiếu Normal FreeLook Camera!", this);
-        }
-
-        if (aimCamera == null)
-        {
-            Debug.LogError("[ThirdPersonShooterController] Thiếu Aim FreeLook Camera!", this);
-        }
-
-        if (playerShooting == null)
-        {
-            Debug.LogError("[ThirdPersonShooterController] Thiếu PlayerShooting Component!", this);
+            playerController.SetRotateWhenMoveByInput(true);
         }
     }
 
-    private void InitializeCameraRotation()
+    public Vector3 GetMouseToScreenPoint()
     {
-        if (normalCamera == null) return;
+        Vector3 mouseWorldPosition;
 
-        yaw = normalCamera.m_XAxis.Value;
-        float normalizedPitch = normalCamera.m_YAxis.Value;
+        Vector2 centerScreenPoint = new Vector2(Screen.width / 2f, Screen.height / 2f);
 
-        pitch = Mathf.Lerp(minPitch, maxPitch, normalizedPitch);
-    }
+        Ray ray = Camera.main.ScreenPointToRay(centerScreenPoint);
 
-    private void UpdateMouseRotation()
-    {
-        float mouseX = Input.GetAxisRaw("Mouse X");
-        float mouseY = Input.GetAxisRaw("Mouse Y");
-
-        float currentSensitivity = playerShooting.IsAiming ? aimSensitivity : defaultSensitivity;
-
-        yaw += mouseX * currentSensitivity;
-
-        if (invertY)
+        if (Physics.Raycast(ray, out RaycastHit hit, maxAimDistance, aimAtColliderMask))
         {
-            mouseY = -mouseY;
+            debugTransform.position = hit.point;
+            mouseWorldPosition = hit.point;
+        }
+        else
+        {
+            mouseWorldPosition = ray.GetPoint(maxAimDistance);
         }
 
-        pitch -= mouseY * currentSensitivity;
-        pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
-    }
-
-    private void UpdateCameraRotation()
-    {
-        if (normalCamera == null || aimCamera == null) return;
-
-        float normalizedPitch = Mathf.InverseLerp(minPitch, maxPitch, pitch);
-
-        normalCamera.m_XAxis.Value = yaw;
-        normalCamera.m_YAxis.Value = normalizedPitch;
-
-        aimCamera.m_XAxis.Value = yaw;
-        aimCamera.m_YAxis.Value = normalizedPitch;
-    }
-
-    private void UpdateCameraPriority()
-    {
-        bool isAiming = playerShooting.IsAiming;
-
-        normalCamera.Priority = isAiming ? inactivePriority : activePriority;
-        aimCamera.Priority = isAiming ? activePriority : inactivePriority;
-    }
-
-    private void DisableCinemachineInput()
-    {
-        if (normalCamera != null)
+        if (debugTransform != null)
         {
-            normalCamera.m_XAxis.m_InputAxisName = string.Empty;
-            normalCamera.m_YAxis.m_InputAxisName = string.Empty;
+            debugTransform.position = mouseWorldPosition;
         }
 
-        if (aimCamera != null)
-        {
-            aimCamera.m_XAxis.m_InputAxisName = string.Empty;
-            aimCamera.m_YAxis.m_InputAxisName = string.Empty;
-        }
+        return mouseWorldPosition;
     }
 }

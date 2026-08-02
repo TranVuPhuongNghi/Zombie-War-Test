@@ -22,6 +22,7 @@ public class WeaponDataSO : ScriptableObject
     public WeaponTransformData backTransformData;
     public WeaponTransformData handTransformData;
 
+    public GameObject bulletPrefab;
     public float range;
     public float damagePerBullet;
     public int bulletCountPerShoot;

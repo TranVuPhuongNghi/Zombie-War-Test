@@ -4,9 +4,9 @@ using UnityEngine;
 
 public interface IWeaponStrategy
 {
-    WeaponDataSO WeaponData { get; }
+    WeaponDataSO WeaponDataSO { get; }
 
     void Init(WeaponDataSO weaponData);
 
-    void ExecuteShoot(LayerMask targetMask, WeaponVisual weaponVisual);
+    void ExecuteShoot(LayerMask targetMask, WeaponVisual weaponVisual, Vector3 aimTargetPoint);
 }

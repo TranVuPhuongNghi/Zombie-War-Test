@@ -4,29 +4,38 @@ using UnityEngine;
 
 public class PistolWeapon : IWeaponStrategy
 {
-    public WeaponDataSO WeaponData { get; private set; }
+    public WeaponDataSO WeaponDataSO { get; private set; }
 
     public void Init(WeaponDataSO _weaponData) // Inject DataSO since not MonoBehavior 
     {
-        WeaponData = _weaponData;
+        WeaponDataSO = _weaponData;
     }
 
-    public void ExecuteShoot(LayerMask targetMask, WeaponVisual weaponVisual)
+    public void ExecuteShoot(LayerMask targetMask, WeaponVisual weaponVisual, Vector3 aimTargetPoint)
     {
         if (weaponVisual == null) return;
         weaponVisual.PlayerVFX();
 
         Transform firePoint = weaponVisual.FirePoint;
-        if (firePoint == null) return;
 
-        Ray ray = new Ray(firePoint.position, firePoint.forward);
+        if (firePoint == null || WeaponDataSO.bulletPrefab == null) return;
+        // SHOOT TOWARD AIM CROSSHAIR, NOT FIREPOINT FORWARD
+        Vector3 shootDirection = (aimTargetPoint - firePoint.position).normalized;
 
-        if(Physics.Raycast(ray, out RaycastHit hit, WeaponData.range, targetMask))
+        if(shootDirection == Vector3.zero)
         {
-            if(hit.collider.TryGetComponent<IDamageable>(out IDamageable damageable))
-            {
-                damageable.TakeDamage(WeaponData.damagePerBullet);                
-            }
+            shootDirection = firePoint.forward;
+        }
+        // Bullet Rotate toward Shoot Direction
+        // (Shoot Direction = Direction from Firepoint to Crosshair)
+        Quaternion bulletRotation = Quaternion.LookRotation(shootDirection);
+
+        GameObject bulletObj = GameObject.Instantiate
+            (WeaponDataSO.bulletPrefab, firePoint.position, bulletRotation);
+
+        if(bulletObj.TryGetComponent<Bullet>(out Bullet bullet))
+        {
+            bullet.InitFromSO(WeaponDataSO.damagePerBullet, targetMask, shootDirection);
         }
     }
 }

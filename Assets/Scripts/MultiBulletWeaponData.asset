@@ -25,7 +25,9 @@ MonoBehaviour:
   handTransformData:
     localPosition: {x: -0.168, y: -0.533, z: 0.253}
     localRotation: {x: 64.018, y: -55.107, z: 117.901}
+  bulletPrefab: {fileID: 9203279391585432315, guid: 8afab6c70b84a2d42b393bc9014226d7,
+    type: 3}
   range: 20
   damagePerBullet: 20
   bulletCountPerShoot: 5
-  spreadAngle: 10
+  spreadAngle: 5

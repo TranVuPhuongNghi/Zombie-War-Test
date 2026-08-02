@@ -18,6 +18,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private PlayerShooting playerShooting;
 
     private Vector3 currentVelocity;
+    private bool rotateWhenMoveByInput = true;
 
     // Start is called before the first frame update
     void Start()
@@ -92,6 +93,14 @@ public class PlayerController : MonoBehaviour
 
         characterController.Move(currentVelocity * Time.deltaTime);
 
+        if (rotateWhenMoveByInput)
+        {
+            HandleLookRotation(direction);
+        }
+    }
+
+    private void HandleLookRotation(Vector3 direction)
+    {
         if (direction.sqrMagnitude > 0)
         {
             Quaternion targetRotation = Quaternion.LookRotation(direction);
@@ -111,5 +120,10 @@ public class PlayerController : MonoBehaviour
         float speedPercent = currentVelocity.magnitude/runSpeed;
 
         playerAnimation.SetMoveSpeed(speedPercent);
+    }
+
+    public void SetRotateWhenMoveByInput(bool newRotate)
+    {
+        rotateWhenMoveByInput = newRotate;
     }
 }

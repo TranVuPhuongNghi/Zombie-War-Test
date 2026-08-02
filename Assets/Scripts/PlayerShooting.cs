@@ -7,6 +7,7 @@ public class PlayerShooting : MonoBehaviour
     [SerializeField] private WeaponManager weaponManager;
     [SerializeField] private PlayerAnimation playerAnimation;    
     [SerializeField] private LayerMask targetLayerMask;
+    [SerializeField] private ThirdPersonShooterController shooterController;
 
     private IWeaponStrategy currentWeaponStrategy;
     private WeaponVisual currentWeaponVisual;
@@ -80,7 +81,7 @@ public class PlayerShooting : MonoBehaviour
 
         if(isShootingInput && Time.time >= nextTimeToFire)
         {
-            nextTimeToFire = Time.time + currentWeaponStrategy.WeaponData.cooldown;
+            nextTimeToFire = Time.time + currentWeaponStrategy.WeaponDataSO.cooldown;
             // If haven't aim but want to shoot, change to aim before shoot 
             if (!isAiming)
             {
@@ -90,7 +91,13 @@ public class PlayerShooting : MonoBehaviour
 
             playerAnimation.TriggerShootingAnimation(); // Shoot 
 
-            currentWeaponStrategy.ExecuteShoot(targetLayerMask, currentWeaponVisual); // Take Damage 
+            AudioManager.Instance.PlaySFX(SoundType.Weapon_Shoot, transform.position); // AUDIO
+
+            Vector3 aimTargetPoint = shooterController != null ?
+                shooterController.GetMouseToScreenPoint() : 
+                transform.position + transform.forward * 100f;
+
+            currentWeaponStrategy.ExecuteShoot(targetLayerMask, currentWeaponVisual, aimTargetPoint); // Take Damage 
         }
     }
 

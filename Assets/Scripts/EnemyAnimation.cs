@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 public class EnemyAnimation : CharacterAnimation
 {
@@ -10,5 +11,24 @@ public class EnemyAnimation : CharacterAnimation
     {
         if (animator == null) return;
         animator.SetTrigger(attackTriggerHash);
+    }
+
+    public override void TriggerTakeDamageAnimation()
+    {
+        AudioManager.Instance.PlaySFX(SoundType.Enemy_Hurt, transform.position); // AUDIO
+
+        base.TriggerTakeDamageAnimation();
+    }
+
+    public override void TriggerDieAnimation()
+    {
+        AudioManager.Instance.PlaySFX(SoundType.Enemy_Death, transform.position); // AUDIO
+
+        if (TryGetComponent<NavMeshAgent>(out NavMeshAgent navMash))
+        {
+            navMash.enabled = false;
+        }
+
+        base.TriggerDieAnimation();
     }
 }

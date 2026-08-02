@@ -13,7 +13,7 @@ public class WeaponVisual : MonoBehaviour
     {
         if (fireVFX != null)
         {
-            fireVFX.Play();
+            Instantiate(fireVFX, FirePoint.position, FirePoint.rotation);
         }
     }
 }

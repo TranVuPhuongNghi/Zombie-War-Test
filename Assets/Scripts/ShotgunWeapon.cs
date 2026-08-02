@@ -4,37 +4,44 @@ using UnityEngine;
 
 public class ShotgunWeapon : IWeaponStrategy
 {
-    public WeaponDataSO WeaponData { get; private set; }
+    public WeaponDataSO WeaponDataSO { get; private set; }
 
     public void Init(WeaponDataSO _weaponData) // Inject DataSO since not MonoBehavior 
     {
-        WeaponData = _weaponData;
+        WeaponDataSO = _weaponData;
     }
 
-    public void ExecuteShoot(LayerMask targetMask, WeaponVisual weaponVisual)
+    public void ExecuteShoot(LayerMask targetMask, WeaponVisual weaponVisual, Vector3 aimTargetPoint)
     {
         if (weaponVisual == null) return;
 
         weaponVisual.PlayerVFX();
 
         Transform firePoint = weaponVisual.FirePoint;
+        if (firePoint == null || WeaponDataSO.bulletPrefab == null) return;
 
-        for(int i = 0; i < WeaponData.bulletCountPerShoot; i++)
+        Vector3 baseShootDirection = (aimTargetPoint - firePoint.position).normalized;
+        if (baseShootDirection == Vector3.zero)
         {
-            Vector3 shootDirection = firePoint.forward;
+            baseShootDirection = firePoint.forward;
+        }
 
-            shootDirection.x += Random.Range(-WeaponData.spreadAngle, WeaponData.spreadAngle) * 0.01f;
-            shootDirection.y += Random.Range(-WeaponData.spreadAngle, WeaponData.spreadAngle) * 0.01f;
+        Quaternion baseRotation = Quaternion.LookRotation(baseShootDirection);
 
-            Ray ray = new Ray(firePoint.position, shootDirection.normalized);
-            if(Physics.Raycast(ray, out RaycastHit hit, WeaponData.range, targetMask))
+        for (int i = 0; i < WeaponDataSO.bulletCountPerShoot; i++)
+        {
+            float randomSpreadX = Random.Range(-WeaponDataSO.spreadAngle, WeaponDataSO.spreadAngle);
+            float randomSpreadY = Random.Range(-WeaponDataSO.spreadAngle, WeaponDataSO.spreadAngle);
+
+            Quaternion bulletRotation = baseRotation * Quaternion.Euler(randomSpreadX, randomSpreadY, 0f);
+            Vector3 finalBulletDirection = bulletRotation * Vector3.forward;
+
+            GameObject bulletObj = Object.Instantiate(WeaponDataSO.bulletPrefab, firePoint.position, bulletRotation);
+
+            if (bulletObj.TryGetComponent<Bullet>(out Bullet bullet))
             {
-                if(hit.collider.TryGetComponent<IDamageable>(out IDamageable damageable))
-                {
-                    damageable.TakeDamage(WeaponData.damagePerBullet);
-                }
+                bullet.InitFromSO(WeaponDataSO.damagePerBullet, targetMask, finalBulletDirection);
             }
-             
         }
     }
     

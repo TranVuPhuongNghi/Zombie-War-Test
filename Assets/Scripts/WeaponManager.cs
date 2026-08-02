@@ -1,6 +1,9 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+
+public enum WeaponType { None, Pistol, Shotgun }
 
 public class WeaponManager : MonoBehaviour
 {
@@ -12,6 +15,7 @@ public class WeaponManager : MonoBehaviour
         public WeaponDataSO data;
         public enum StrategyType { SingleShot, MultiShot, Throwable }
         public StrategyType strategyType;
+        public WeaponType weaponType;
     }
 
     [SerializeField] private WeaponConfig[] weaponConfigs;
@@ -31,6 +35,9 @@ public class WeaponManager : MonoBehaviour
     public bool IsGunInHand => isGunInHand;
 
     private WeaponAction currentAction = WeaponAction.None;
+
+    public event Action<WeaponType> onWeaponChanged;
+    public WeaponType CurrentWeaponType { get; private set; } = WeaponType.None;
 
     private void Awake()
     {
@@ -67,7 +74,7 @@ public class WeaponManager : MonoBehaviour
 
             GameObject weaponObj = Instantiate(config.data.weaponPrefab);
             AttachToSocket
-                (weaponObj, backSocket, strategy.WeaponData.backTransformData, strategy.WeaponData.weaponScale);
+                (weaponObj, backSocket, strategy.WeaponDataSO.backTransformData, strategy.WeaponDataSO.weaponScale);
             spawnedWeapons.Add(weaponObj);
         }
     }
@@ -78,6 +85,8 @@ public class WeaponManager : MonoBehaviour
         {
             EquipWeapon(0, false);
         }
+
+        onWeaponChanged?.Invoke(WeaponType.None);
     }
 
     void Update()
@@ -151,7 +160,7 @@ public class WeaponManager : MonoBehaviour
 
             IWeaponStrategy newWeaponStrategy = availableWeaponStrategies[currentIndex];
             // Update NEW OVERRIDE ANIMATION 
-            playerAnimation.UpdateAnimationOverride(newWeaponStrategy.WeaponData.overrideController);
+            playerAnimation.UpdateAnimationOverride(newWeaponStrategy.WeaponDataSO.overrideController);
 
             if (autoDraw)
             {
@@ -167,7 +176,7 @@ public class WeaponManager : MonoBehaviour
         if(currentAction == WeaponAction.Draw || currentAction == WeaponAction.Change)
         {
             GameObject weapon = spawnedWeapons[currentIndex];
-            WeaponDataSO data = availableWeaponStrategies[currentIndex].WeaponData;
+            WeaponDataSO data = availableWeaponStrategies[currentIndex].WeaponDataSO;
             IWeaponStrategy strategy = availableWeaponStrategies[currentIndex];
 
             AttachToSocket(weapon, handSocket, data.handTransformData, data.weaponScale);
@@ -177,6 +186,9 @@ public class WeaponManager : MonoBehaviour
 
             isGunInHand = true;
             currentAction = WeaponAction.None;
+
+            CurrentWeaponType = weaponConfigs[currentIndex].weaponType;
+            onWeaponChanged?.Invoke(CurrentWeaponType);
         }
     }
 
@@ -185,7 +197,7 @@ public class WeaponManager : MonoBehaviour
         if(currentAction == WeaponAction.PutBack || currentAction == WeaponAction.Change)
         {
             GameObject oldWeapon = spawnedWeapons[currentIndex];
-            WeaponDataSO oldData = availableWeaponStrategies[currentIndex].WeaponData;
+            WeaponDataSO oldData = availableWeaponStrategies[currentIndex].WeaponDataSO;
             IWeaponStrategy strategy = availableWeaponStrategies[currentIndex];
 
             AttachToSocket(oldWeapon, backSocket, oldData.backTransformData, oldData.weaponScale);
@@ -196,7 +208,7 @@ public class WeaponManager : MonoBehaviour
             {
                 currentIndex = nextIndex; // Update Index 
 
-                WeaponDataSO newData = availableWeaponStrategies[currentIndex].WeaponData;
+                WeaponDataSO newData = availableWeaponStrategies[currentIndex].WeaponDataSO;
 
                 // UPDATE NEW OVERRIDE ANIMATION 
                 playerAnimation.UpdateAnimationOverride(newData.overrideController); // Update Override Anim
@@ -207,6 +219,9 @@ public class WeaponManager : MonoBehaviour
                 isGunInHand = false;
                 currentAction = WeaponAction.None;
                 playerAnimation.SetShootLayer(false);
+
+                CurrentWeaponType = WeaponType.None;
+                onWeaponChanged?.Invoke(CurrentWeaponType);
             }
         }
     }

@@ -33,6 +33,8 @@ public class PlayerAnimation : CharacterAnimation
     public void TriggerDrawingAnimation()
     {
         if (animator == null) return;
+        // AUDIO 
+        AudioManager.Instance.PlaySFX(SoundType.Player_GunSwap, transform.position);
 
         animator.ResetTrigger(drawHash);
         animator.SetTrigger(drawHash);
@@ -60,25 +62,31 @@ public class PlayerAnimation : CharacterAnimation
     public override void TriggerTakeDamageAnimation()
     {
         if (animator == null) return;
+        // AUDIO 
+        AudioManager.Instance.PlaySFX(SoundType.Player_Hurt, transform.position);
 
         bool isHoldingGun = (shootingLayerIndex != -1) && (animator.GetLayerWeight(shootingLayerIndex) > 0.5f);
 
         if (!isHoldingGun)
         {
-            base.TriggerTakeDamageAnimation();
+            base.TriggerTakeDamageAnimation(); // LOCOMOTION HURT
         }
         else if (!playerShooting.IsAiming)
         {
+            // HOLDING WEAPON HURT
             animator.CrossFadeInFixedTime(holdingHurtHash, 0.2f, shootingLayerIndex);
         }
         else // AIM -> Animation Override 
         {
+            // AIMING HURT
             animator.CrossFadeInFixedTime(aimHurtHash, 0.2f, shootingLayerIndex);
         }
     }
 
     public override void TriggerDieAnimation() // OVERRIDE
     {
+        AudioManager.Instance.PlaySFX(SoundType.Player_Death, transform.position); // AUDIO
+
         if (TryGetComponent<CharacterController>(out var characterController))
         {
             characterController.enabled = false;
