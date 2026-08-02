@@ -2,17 +2,44 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class BoomWeapon : MonoBehaviour
+public class BoomWeapon : IWeaponStrategy
 {
-    // Start is called before the first frame update
-    void Start()
+    public WeaponDataSO WeaponDataSO { get; private set; }
+
+    public void Init(WeaponDataSO _weaponData)
     {
-        
+        WeaponDataSO = _weaponData;
     }
 
-    // Update is called once per frame
-    void Update()
+    public void ExecuteShoot(LayerMask targetMask, WeaponVisual weaponVisual, Vector3 aimTargetPoint)
     {
-        
+        if (WeaponDataSO.bulletPrefab == null) return;
+
+        Vector3 spawnPosition = Vector3.zero;
+
+        if (weaponVisual != null)
+        {
+            spawnPosition = (weaponVisual.FirePoint != null)
+                ? weaponVisual.FirePoint.position
+                : weaponVisual.transform.position;
+        }
+
+        Vector3 throwDirection = (aimTargetPoint - spawnPosition).normalized;
+        if (throwDirection == Vector3.zero) throwDirection = weaponVisual.transform.forward;
+
+        Quaternion throwRotation = Quaternion.LookRotation(throwDirection);
+
+        GameObject bombObj = Object.Instantiate(WeaponDataSO.bulletPrefab, spawnPosition, throwRotation);
+
+        if(bombObj.TryGetComponent<BoomProjectile>(out BoomProjectile grenade))
+        {
+            grenade.InitProjectile(
+                WeaponDataSO.damagePerBullet,
+                WeaponDataSO.explosionRadius,
+                WeaponDataSO.arcHeight,
+                targetMask,
+                aimTargetPoint
+            );
+        }
     }
 }

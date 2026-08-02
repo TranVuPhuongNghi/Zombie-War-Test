@@ -147,7 +147,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 13923296}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.16328816, y: 0.092186525, z: -0.015326665, w: 0.98214245}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -4060,12 +4060,33 @@ PrefabInstance:
       objectReference: {fileID: 810898669}
     - target: {fileID: 1715002384631681821, guid: 627fb571e0965954190349f67b309c3b,
         type: 3}
+      propertyPath: weaponConfigs.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1715002384631681821, guid: 627fb571e0965954190349f67b309c3b,
+        type: 3}
+      propertyPath: weaponConfigs.Array.data[2].data
+      value: 
+      objectReference: {fileID: 11400000, guid: c7f107e6b74b7bd4d8619721426333ef,
+        type: 2}
+    - target: {fileID: 1715002384631681821, guid: 627fb571e0965954190349f67b309c3b,
+        type: 3}
       propertyPath: weaponConfigs.Array.data[0].weaponType
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1715002384631681821, guid: 627fb571e0965954190349f67b309c3b,
         type: 3}
       propertyPath: weaponConfigs.Array.data[1].weaponType
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1715002384631681821, guid: 627fb571e0965954190349f67b309c3b,
+        type: 3}
+      propertyPath: weaponConfigs.Array.data[2].weaponType
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 1715002384631681821, guid: 627fb571e0965954190349f67b309c3b,
+        type: 3}
+      propertyPath: weaponConfigs.Array.data[2].strategyType
       value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 5628743598284621839, guid: 627fb571e0965954190349f67b309c3b,

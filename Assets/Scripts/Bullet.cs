@@ -35,6 +35,8 @@ public class Bullet : MonoBehaviour
         {
             bulletRigidbody.velocity = flyDirection * speed;
         }
+
+        Invoke(nameof(SelfDestroy), maxLifeTime);
     }
 
     private void OnTriggerEnter(Collider other)

@@ -16,6 +16,8 @@ public class PlayerShooting : MonoBehaviour
     private bool isAiming;
 
     public bool IsAiming => isAiming;
+
+    private Vector3 savedAimTargetPoint;
     // Start is called before the first frame update
     void Start()
     {
@@ -89,15 +91,32 @@ public class PlayerShooting : MonoBehaviour
                 playerAnimation.SetAimingStateAnimation(true);
             }
 
-            playerAnimation.TriggerShootingAnimation(); // Shoot 
-
-            AudioManager.Instance.PlaySFX(SoundType.Weapon_Shoot, transform.position); // AUDIO
-
-            Vector3 aimTargetPoint = shooterController != null ?
-                shooterController.GetMouseToScreenPoint() : 
+            savedAimTargetPoint = shooterController != null ?
+                shooterController.GetMouseToScreenPoint() :
                 transform.position + transform.forward * 100f;
 
-            currentWeaponStrategy.ExecuteShoot(targetLayerMask, currentWeaponVisual, aimTargetPoint); // Take Damage 
+            playerAnimation.TriggerShootingAnimation(); // SHOOT ANIMATION 
+
+            // IF IS THROWABLE => BOOM 
+            if (currentWeaponStrategy.WeaponDataSO.isThrowable)
+            {
+                // TRIGGER THROW ANIMATION by EVENT 
+            }
+            else
+            {
+                AudioManager.Instance.PlaySFX(SoundType.Weapon_Shoot, transform.position); // AUDIO
+
+                currentWeaponStrategy.ExecuteShoot
+                    (targetLayerMask, currentWeaponVisual, savedAimTargetPoint); // Take Damage 
+            }
+        }
+    }
+
+    public void ExecuteDelayedThrow()
+    {
+        if (currentWeaponStrategy != null)
+        {
+            currentWeaponStrategy.ExecuteShoot(targetLayerMask, currentWeaponVisual, savedAimTargetPoint);
         }
     }
 

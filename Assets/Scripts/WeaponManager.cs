@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum WeaponType { None, Pistol, Shotgun }
+public enum WeaponType { None, Pistol, Shotgun, Grenade }
 
 public class WeaponManager : MonoBehaviour
 {
@@ -67,14 +67,19 @@ public class WeaponManager : MonoBehaviour
                 case WeaponConfig.StrategyType.MultiShot:
                     strategy = new ShotgunWeapon();
                     break;
+                case WeaponConfig.StrategyType.Throwable:
+                    strategy = new BoomWeapon();
+                    break;
             }
 
             strategy.Init(config.data); // Inject Data to empty new strategy ();
             availableWeaponStrategies.Add(strategy); // Add to the available List 
-
+            // WEAPON VISUAL 
             GameObject weaponObj = Instantiate(config.data.weaponPrefab);
+
             AttachToSocket
                 (weaponObj, backSocket, strategy.WeaponDataSO.backTransformData, strategy.WeaponDataSO.weaponScale);
+
             spawnedWeapons.Add(weaponObj);
         }
     }
@@ -223,6 +228,25 @@ public class WeaponManager : MonoBehaviour
                 CurrentWeaponType = WeaponType.None;
                 onWeaponChanged?.Invoke(CurrentWeaponType);
             }
+        }
+    }
+
+    public void HandleThrowEvent()
+    {
+        if (isGunInHand && weaponConfigs[currentIndex].strategyType == WeaponConfig.StrategyType.Throwable)
+        {
+            playerShooting.ExecuteDelayedThrow();
+
+            GameObject grenadeVisual = spawnedWeapons[currentIndex];
+            WeaponDataSO data = availableWeaponStrategies[currentIndex].WeaponDataSO;
+            AttachToSocket(grenadeVisual, backSocket, data.backTransformData, data.weaponScale);
+
+            isGunInHand = false;
+            playerShooting.ClearWeapon();
+            playerAnimation.SetShootLayer(false); 
+
+            CurrentWeaponType = WeaponType.None;
+            onWeaponChanged?.Invoke(CurrentWeaponType);
         }
     }
 

@@ -27,4 +27,8 @@ public class WeaponDataSO : ScriptableObject
     public float damagePerBullet;
     public int bulletCountPerShoot;
     public float spreadAngle;
+
+    public bool isThrowable;
+    public float explosionRadius;
+    public float arcHeight = 3f;
 }   

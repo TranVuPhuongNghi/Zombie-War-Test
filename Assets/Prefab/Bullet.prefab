@@ -146,7 +146,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c3a9af74fe8e22942aba06af1114886c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  speed: 20
+  speed: 35
   maxLifeTime: 3
   targetTag: Enemy
   bulletHitVFX: {fileID: 19800014, guid: a57a6829db3568c4d9bdc37e9e63c017, type: 3}

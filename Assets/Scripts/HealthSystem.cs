@@ -20,6 +20,8 @@ public class HealthSystem : MonoBehaviour, IDamageable
     {
         CurrentHealth = MaxHealth;
 
+        OnHealthChange?.Invoke(CurrentHealth, MaxHealth); 
+
         if (characterAnimation == null)
         {
             characterAnimation = GetComponent<CharacterAnimation>();

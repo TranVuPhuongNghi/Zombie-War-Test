@@ -11,7 +11,6 @@ public class PlayerAnimation : CharacterAnimation
     private int drawHash = Animator.StringToHash("isDrawing");
     private int aimHash = Animator.StringToHash("isAiming");
     private int shootingTriggerHash = Animator.StringToHash("isShooting");
-    private int throwingTriggerHash = Animator.StringToHash("isThrowing");
 
     private readonly int holdingHurtHash = Animator.StringToHash("Holding_Hurt");
     private readonly int aimHurtHash = Animator.StringToHash("Aim_Hurt");
@@ -51,12 +50,6 @@ public class PlayerAnimation : CharacterAnimation
         if (animator == null) return;
         animator.ResetTrigger(shootingTriggerHash);
         animator.SetTrigger(shootingTriggerHash);
-    }
-
-    public void TriggerThrowingAnimation()
-    {
-        if (animator == null) return;
-        animator.SetTrigger(throwingTriggerHash);
     }
 
     public override void TriggerTakeDamageAnimation()

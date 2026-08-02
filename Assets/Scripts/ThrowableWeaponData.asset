@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91c41f3f376e1664a8dd6cb68277f908, type: 3}
+  m_Name: ThrowableWeaponData
+  m_EditorClassIdentifier: 
+  weaponName: Grenade
+  cooldown: 1
+  weaponID: 2
+  weaponScale: 2
+  overrideController: {fileID: 22100000, guid: 5a090958c2700334f95cbd101cfda331, type: 2}
+  weaponPrefab: {fileID: 6293913902730972416, guid: 88e7d520416290b45bb4df0a6451de3c,
+    type: 3}
+  backTransformData:
+    localPosition: {x: 0.025, y: -0.092, z: -0.2}
+    localRotation: {x: -82.684, y: -13.872, z: 188.644}
+  handTransformData:
+    localPosition: {x: -0.1033, y: -0.292, z: 0.2391}
+    localRotation: {x: 17.836, y: -192.716, z: -155.036}
+  bulletPrefab: {fileID: 6293913902730972416, guid: aa0c845e6288d4342ae1f41b8ce20a11,
+    type: 3}
+  range: 0
+  damagePerBullet: 50
+  bulletCountPerShoot: 1
+  spreadAngle: 0
+  isThrowable: 1
+  explosionRadius: 5
+  arcHeight: 5
