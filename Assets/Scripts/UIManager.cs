@@ -12,7 +12,14 @@ public class UIManager : MonoBehaviour
     [SerializeField] private HealthSystem playerHealthSystem;
     [SerializeField] private WeaponManager playerWeaponManager;
 
-    private void OnEnable() // Subscribe 
+    // Start is called before the first frame update
+    void Start()
+    {
+        SetUpUI();
+        SubscribeEvents();
+    }
+
+    private void SubscribeEvents()
     {
         if (playerHealthSystem != null)
         {
@@ -30,7 +37,12 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    private void OnDisable() // Unsubscribe 
+    private void OnDestroy()
+    {
+        UnsubscribeEvents();
+    }
+
+    private void UnsubscribeEvents()
     {
         if (playerHealthSystem != null)
         {
@@ -46,12 +58,6 @@ public class UIManager : MonoBehaviour
         {
             EnemyAISpawner.Instance.OnEnemyCountChanged -= UpdateEnemyCountUI;
         }
-    }
-
-    // Start is called before the first frame update
-    void Start()
-    {
-        SetUpUI();
     }
 
     public void SetUpUI()
@@ -93,6 +99,9 @@ public class UIManager : MonoBehaviour
 
             case WeaponType.Shotgun:
                 weaponName = "Shotgun";
+                break;
+            case WeaponType.Grenade:
+                weaponName = "Grenade";
                 break;
 
             default:

@@ -30,10 +30,10 @@ public class PistolWeapon : IWeaponStrategy
         // (Shoot Direction = Direction from Firepoint to Crosshair)
         Quaternion bulletRotation = Quaternion.LookRotation(shootDirection);
 
-        GameObject bulletObj = GameObject.Instantiate
+        GameObject bulletObj = ObjectPoolManager.Instance.GetFromPool
             (WeaponDataSO.bulletPrefab, firePoint.position, bulletRotation);
 
-        if(bulletObj.TryGetComponent<Bullet>(out Bullet bullet))
+        if (bulletObj.TryGetComponent<Bullet>(out Bullet bullet))
         {
             bullet.InitFromSO(WeaponDataSO.damagePerBullet, targetMask, shootDirection);
         }

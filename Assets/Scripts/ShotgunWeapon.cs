@@ -36,7 +36,8 @@ public class ShotgunWeapon : IWeaponStrategy
             Quaternion bulletRotation = baseRotation * Quaternion.Euler(randomSpreadX, randomSpreadY, 0f);
             Vector3 finalBulletDirection = bulletRotation * Vector3.forward;
 
-            GameObject bulletObj = Object.Instantiate(WeaponDataSO.bulletPrefab, firePoint.position, bulletRotation);
+            GameObject bulletObj = ObjectPoolManager.Instance.GetFromPool
+                (WeaponDataSO.bulletPrefab, firePoint.position, bulletRotation);
 
             if (bulletObj.TryGetComponent<Bullet>(out Bullet bullet))
             {
@@ -44,5 +45,4 @@ public class ShotgunWeapon : IWeaponStrategy
             }
         }
     }
-    
 }

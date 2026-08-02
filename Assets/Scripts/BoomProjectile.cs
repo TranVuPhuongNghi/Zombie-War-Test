@@ -23,6 +23,15 @@ public class BoomProjectile : MonoBehaviour
 
     public void InitProjectile(float _damage, float _radius, float _arcHeight, LayerMask _layerMask, Vector3 _targetPoint)
     {
+        hasExploded = false;
+        CancelInvoke(nameof(SelfDestroyFallback));
+
+        if (flyCoroutine != null)
+        {
+            StopCoroutine(flyCoroutine);
+            flyCoroutine = null;
+        }
+
         damage = _damage;
         explosionRadius = _radius;
         arcHeight = _arcHeight;
@@ -92,7 +101,8 @@ public class BoomProjectile : MonoBehaviour
 
         if (explosionVFX != null)
         {
-            Instantiate(explosionVFX, transform.position, Quaternion.identity);
+            ObjectPoolManager.Instance.GetFromPool
+                (explosionVFX.gameObject, transform.position, Quaternion.identity);
         }
 
         Collider[] colliders = Physics.OverlapSphere(transform.position, explosionRadius, targetLayerMask);
@@ -111,6 +121,6 @@ public class BoomProjectile : MonoBehaviour
             }
         }
 
-        Destroy(gameObject);
+        ObjectPoolManager.Instance.PutBackToPool(gameObject);
     }
 }

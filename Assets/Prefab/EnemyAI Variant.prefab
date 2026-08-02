@@ -182,6 +182,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   maxHealth: 100
   characterAnimation: {fileID: 2290026966170126847}
+  delayAfterDeath: 3
 --- !u!114 &9159676664389227709
 MonoBehaviour:
   m_ObjectHideFlags: 0

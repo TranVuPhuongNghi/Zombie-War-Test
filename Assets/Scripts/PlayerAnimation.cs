@@ -8,12 +8,12 @@ public class PlayerAnimation : CharacterAnimation
 
     [SerializeField] private PlayerShooting playerShooting;
 
-    private int drawHash = Animator.StringToHash("isDrawing");
-    private int aimHash = Animator.StringToHash("isAiming");
-    private int shootingTriggerHash = Animator.StringToHash("isShooting");
+    private static readonly int drawHash = Animator.StringToHash("isDrawing");
+    private static readonly int aimHash = Animator.StringToHash("isAiming");
+    private static readonly int shootingTriggerHash = Animator.StringToHash("isShooting");
 
-    private readonly int holdingHurtHash = Animator.StringToHash("Holding_Hurt");
-    private readonly int aimHurtHash = Animator.StringToHash("Aim_Hurt");
+    private static readonly int holdingHurtHash = Animator.StringToHash("Holding_Hurt");
+    private static readonly int aimHurtHash = Animator.StringToHash("Aim_Hurt");
 
     private int shootingLayerIndex;
     private Coroutine layerCoroutine;

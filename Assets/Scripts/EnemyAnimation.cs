@@ -5,7 +5,7 @@ using UnityEngine.AI;
 
 public class EnemyAnimation : CharacterAnimation
 {
-    private int attackTriggerHash = Animator.StringToHash("isAttacking");
+    private static readonly int attackTriggerHash = Animator.StringToHash("isAttacking");
 
     public void TriggerAttackAnimation()
     {

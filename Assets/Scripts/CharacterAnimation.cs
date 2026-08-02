@@ -6,9 +6,9 @@ public abstract class CharacterAnimation : MonoBehaviour
 {
     [SerializeField] protected Animator animator;
 
-    private int moveSpeedHash = Animator.StringToHash("Speed");
-    protected int hurtBaseHash = Animator.StringToHash("Base_Hurt");
-    private int dieTriggerHash = Animator.StringToHash("Dead");
+    private static readonly int moveSpeedHash = Animator.StringToHash("Speed");
+    private static readonly int hurtBaseHash = Animator.StringToHash("Base_Hurt");
+    private static readonly int dieTriggerHash = Animator.StringToHash("Dead");
 
     protected virtual void Start()
     {

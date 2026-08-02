@@ -3,20 +3,24 @@ using UnityEngine;
 
 public class ThirdPersonCameraController : MonoBehaviour
 {
-    [SerializeField] private CinemachineFreeLook normalCamera;
-    [SerializeField] private CinemachineFreeLook aimCamera;
+    [Header("Camera References")]
+    [SerializeField] private CinemachineVirtualCamera normalCamera;
+    [SerializeField] private CinemachineVirtualCamera aimCamera;
+    [SerializeField] private Transform cameraFollowTarget; 
 
+    [Header("Dependencies")]
     [SerializeField] private PlayerShooting playerShooting;
 
-    [SerializeField] private float defaultSensitivity = 2.5f;
-
-    [SerializeField] private float aimSensitivity = 1.0f;
-
+    [Header("Sensitivity Settings")]
+    [SerializeField] private float defaultSensitivity = 1.5f;
+    [SerializeField] private float aimSensitivity = 0.8f;
     [SerializeField] private bool invertY = false;
 
+    [Header("Pitch Limits")]
     [SerializeField] private float minPitch = -30f;
     [SerializeField] private float maxPitch = 70f;
 
+    [Header("Priority Settings")]
     [SerializeField] private int activePriority = 20;
     [SerializeField] private int inactivePriority = 10;
 
@@ -29,107 +33,67 @@ public class ThirdPersonCameraController : MonoBehaviour
         {
             playerShooting = GetComponent<PlayerShooting>();
         }
+    }
 
-        SetUpReferences();
-
-        SetUpCameraRotation();
-        DisableCinemachineInput();
+    private void Start()
+    {
+        if (cameraFollowTarget != null)
+        {
+            Vector3 currentEuler = cameraFollowTarget.eulerAngles;
+            yaw = currentEuler.y;
+            pitch = currentEuler.x;
+        }
     }
 
     private void Update()
     {
-        if (playerShooting == null) return;
-
-        UpdateMouseRotation();
-        UpdateCameraRotation();
+        HandleMouseInput();
     }
 
     private void LateUpdate()
     {
-        if (playerShooting == null) return;
-
+        UpdateCameraRotation();
         UpdateCameraPriority();
     }
 
-    private void SetUpReferences()
+
+    private void HandleMouseInput()
     {
-        if (normalCamera == null)
-        {
-            Debug.LogError("[ThirdPersonShooterController] Thiếu Normal FreeLook Camera!", this);
-        }
+        if (playerShooting == null) return;
 
-        if (aimCamera == null)
-        {
-            Debug.LogError("[ThirdPersonShooterController] Thiếu Aim FreeLook Camera!", this);
-        }
-
-        if (playerShooting == null)
-        {
-            Debug.LogError("[ThirdPersonShooterController] Thiếu PlayerShooting Component!", this);
-        }
-    }
-
-    private void SetUpCameraRotation()
-    {
-        if (normalCamera == null) return;
-
-        yaw = normalCamera.m_XAxis.Value;
-        float normalizedPitch = normalCamera.m_YAxis.Value;
-
-        pitch = Mathf.Lerp(minPitch, maxPitch, normalizedPitch);
-    }
-
-    private void UpdateMouseRotation()
-    {
         float mouseX = Input.GetAxisRaw("Mouse X");
         float mouseY = Input.GetAxisRaw("Mouse Y");
 
         float currentSensitivity = playerShooting.IsAiming ? aimSensitivity : defaultSensitivity;
 
         yaw += mouseX * currentSensitivity;
+        yaw = ClampAngle(yaw, float.MinValue, float.MaxValue);
 
-        if (invertY)
-        {
-            mouseY = -mouseY;
-        }
-
-        pitch -= mouseY * currentSensitivity;
+        pitch += (invertY ? mouseY : -mouseY) * currentSensitivity;
         pitch = Mathf.Clamp(pitch, minPitch, maxPitch);
     }
 
     private void UpdateCameraRotation()
     {
-        if (normalCamera == null || aimCamera == null) return;
+        if (cameraFollowTarget == null) return;
 
-        float normalizedPitch = Mathf.InverseLerp(minPitch, maxPitch, pitch);
-
-        normalCamera.m_XAxis.Value = yaw;
-        normalCamera.m_YAxis.Value = normalizedPitch;
-
-        aimCamera.m_XAxis.Value = yaw;
-        aimCamera.m_YAxis.Value = normalizedPitch;
+        cameraFollowTarget.rotation = Quaternion.Euler(pitch, yaw, 0f);
     }
 
     private void UpdateCameraPriority()
     {
-        bool isAiming = Input.GetMouseButtonDown(1);
+        if (playerShooting == null || normalCamera == null || aimCamera == null) return;
+
+        bool isAiming = Input.GetMouseButton(1); 
 
         normalCamera.Priority = isAiming ? inactivePriority : activePriority;
         aimCamera.Priority = isAiming ? activePriority : inactivePriority;
     }
 
-    private void DisableCinemachineInput()
+    private float ClampAngle(float angle, float min, float max)
     {
-        if (normalCamera != null)
-        {
-            normalCamera.m_XAxis.m_InputAxisName = string.Empty;
-            normalCamera.m_YAxis.m_InputAxisName = string.Empty;
-        }
-
-        if (aimCamera != null)
-        {
-            aimCamera.m_XAxis.m_InputAxisName = string.Empty;
-            aimCamera.m_YAxis.m_InputAxisName = string.Empty;
-        }
+        if (angle < -360f) angle += 360f;
+        if (angle > 360f) angle -= 360f;
+        return Mathf.Clamp(angle, min, max);
     }
 }

@@ -19,13 +19,10 @@ public class Bullet : MonoBehaviour
         bulletRigidbody = GetComponent<Rigidbody>();
     }
 
-    private void Start()
-    {
-        Destroy(gameObject, maxLifeTime);
-    }
-
     public void InitFromSO(float damageSO, LayerMask layerMaskSO, Vector3 flyDirection)
     {
+        CancelInvoke(nameof(SelfDestroy));
+
         damage = damageSO;
         targetLayerMask = layerMaskSO;
 
@@ -33,6 +30,7 @@ public class Bullet : MonoBehaviour
 
         if(bulletRigidbody != null)
         {
+            bulletRigidbody.velocity = Vector3.zero;
             bulletRigidbody.velocity = flyDirection * speed;
         }
 
@@ -48,7 +46,11 @@ public class Bullet : MonoBehaviour
             if (other.TryGetComponent<IDamageable>(out IDamageable damageable))
             {
                 damageable.TakeDamage(damage);
-                Instantiate(bulletHitVFX, transform.position, Quaternion.identity);
+                if (bulletHitVFX != null)
+                {
+                    ObjectPoolManager.Instance.GetFromPool
+                        (bulletHitVFX.gameObject, transform.position, Quaternion.identity);
+                }
             }
 
             SelfDestroy();
@@ -56,6 +58,12 @@ public class Bullet : MonoBehaviour
        
         else if (!other.isTrigger) // Triggered obj which is not target 
         {
+            if (bulletHitVFX != null)
+            {
+                ObjectPoolManager.Instance.GetFromPool
+                    (bulletHitVFX.gameObject, transform.position, Quaternion.identity);
+            }
+
             SelfDestroy();
         }
     }
@@ -64,6 +72,6 @@ public class Bullet : MonoBehaviour
     {
         CancelInvoke(nameof(SelfDestroy));
 
-        Destroy(gameObject);
+        ObjectPoolManager.Instance.PutBackToPool(gameObject);
     }
 }

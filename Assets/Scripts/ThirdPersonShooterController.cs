@@ -1,36 +1,46 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class ThirdPersonShooterController : MonoBehaviour
 {
+    [Header("Aiming Settings")]
     [SerializeField] private LayerMask aimAtColliderMask;
     [SerializeField] private Transform debugTransform;
-    [SerializeField] private float rotateToAimDirectionSpeed;
+    [SerializeField] private float rotateToAimDirectionSpeed = 20f;
     [SerializeField] private float maxAimDistance = 100f;
 
+    [Header("Dependencies")]
     [SerializeField] private PlayerShooting playerShooting;
     [SerializeField] private PlayerController playerController;
 
-    // Update is called once per frame
-    void Update()
+    private Camera mainCamera;
+
+    private void Awake()
     {
+        mainCamera = Camera.main;
+
+        if (playerShooting == null) playerShooting = GetComponent<PlayerShooting>();
+        if (playerController == null) playerController = GetComponent<PlayerController>();
+    }
+
+    private void Update()
+    {
+        if (playerShooting == null || playerController == null) return;
+
         Vector3 worldAimTarget = GetMouseToScreenPoint();
-        worldAimTarget.y = transform.position.y;
 
         if (playerShooting.IsAiming)
         {
             playerController.SetRotateWhenMoveByInput(false);
-            
-            Vector3 aimDirection = (worldAimTarget - transform.position).normalized;
-            aimDirection.y = 0;
+
+            Vector3 aimDirection = (worldAimTarget - transform.position);
+            aimDirection.y = 0; 
 
             if (aimDirection != Vector3.zero)
             {
-                Quaternion targetRotation = Quaternion.LookRotation(aimDirection);
-
-                transform.rotation = Quaternion.Slerp
-                (transform.rotation, targetRotation, rotateToAimDirectionSpeed * Time.deltaTime);
+                Quaternion targetRotation = Quaternion.LookRotation(aimDirection.normalized);
+                transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotateToAimDirectionSpeed * Time.deltaTime);
             }
         }
         else
@@ -41,15 +51,15 @@ public class ThirdPersonShooterController : MonoBehaviour
 
     public Vector3 GetMouseToScreenPoint()
     {
+        if (mainCamera == null) mainCamera = Camera.main;
+
+        Vector2 centerScreenPoint = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+        Ray ray = mainCamera.ScreenPointToRay(centerScreenPoint);
+
         Vector3 mouseWorldPosition;
-
-        Vector2 centerScreenPoint = new Vector2(Screen.width / 2f, Screen.height / 2f);
-
-        Ray ray = Camera.main.ScreenPointToRay(centerScreenPoint);
 
         if (Physics.Raycast(ray, out RaycastHit hit, maxAimDistance, aimAtColliderMask))
         {
-            debugTransform.position = hit.point;
             mouseWorldPosition = hit.point;
         }
         else

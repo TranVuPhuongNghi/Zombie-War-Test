@@ -29,9 +29,10 @@ public class BoomWeapon : IWeaponStrategy
 
         Quaternion throwRotation = Quaternion.LookRotation(throwDirection);
 
-        GameObject bombObj = Object.Instantiate(WeaponDataSO.bulletPrefab, spawnPosition, throwRotation);
+        GameObject bombObj = ObjectPoolManager.Instance.GetFromPool
+            (WeaponDataSO.bulletPrefab, spawnPosition, throwRotation);
 
-        if(bombObj.TryGetComponent<BoomProjectile>(out BoomProjectile grenade))
+        if (bombObj.TryGetComponent<BoomProjectile>(out BoomProjectile grenade))
         {
             grenade.InitProjectile(
                 WeaponDataSO.damagePerBullet,

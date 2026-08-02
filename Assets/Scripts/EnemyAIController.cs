@@ -34,6 +34,22 @@ public class EnemyAIController : MonoBehaviour
         {
             healthSystem.OnDeath += HandleDeath;
         }
+
+        if (playerTransform == null)
+        {
+            GameObject target = GameObject.FindGameObjectWithTag("Player");
+            if (target != null) { playerTransform = target.transform; }
+        }
+
+        if (agent != null)
+        {
+            agent.enabled = true;
+            agent.isStopped = false;
+            agent.Warp(transform.position);
+        }
+
+        stateTimer = spawnedIdleDuration;
+        ChangeState(EnemyState.Idle);
     }
 
     private void OnDisable()
@@ -42,19 +58,6 @@ public class EnemyAIController : MonoBehaviour
         {
             healthSystem.OnDeath -= HandleDeath;
         }
-    }
-
-    // Start is called before the first frame update
-    void Start()
-    {
-        if(playerTransform == null)
-        {
-            GameObject target = GameObject.FindGameObjectWithTag("Player");
-            if (target != null) { playerTransform = target.transform; }
-        }
-
-        stateTimer = spawnedIdleDuration;
-        ChangeState(EnemyState.Idle);
     }
 
     // Update is called once per frame
@@ -163,7 +166,5 @@ public class EnemyAIController : MonoBehaviour
             agent.isStopped = true;
             agent.enabled = false;  
         }
-
-        this.enabled = false;
     }
 }

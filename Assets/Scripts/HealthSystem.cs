@@ -7,6 +7,7 @@ public class HealthSystem : MonoBehaviour, IDamageable
 {
     [SerializeField] private float maxHealth;
     [SerializeField] private CharacterAnimation characterAnimation;
+    [SerializeField] private float delayAfterDeath = 2f;
     
     public float CurrentHealth { get; private set; }
     public float MaxHealth => maxHealth;
@@ -26,6 +27,19 @@ public class HealthSystem : MonoBehaviour, IDamageable
         {
             characterAnimation = GetComponent<CharacterAnimation>();
         }
+    }
+
+    private void OnEnable()
+    {
+        IsDead = false;
+        CurrentHealth = MaxHealth;
+
+        if (TryGetComponent<Collider>(out var col))
+        {
+            col.enabled = true; 
+        }
+
+        OnHealthChange?.Invoke(CurrentHealth, MaxHealth);
     }
 
     public void TakeDamage(float damage)
@@ -70,5 +84,12 @@ public class HealthSystem : MonoBehaviour, IDamageable
         }
 
         OnDeath?.Invoke();
+
+        Invoke(nameof(ReturnToPool), delayAfterDeath);
+    }
+
+    private void ReturnToPool()
+    {
+        ObjectPoolManager.Instance.PutBackToPool(gameObject);
     }
 }
