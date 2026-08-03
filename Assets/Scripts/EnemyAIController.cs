@@ -65,6 +65,19 @@ public class EnemyAIController : MonoBehaviour
     {
         if (healthSystem == null || healthSystem.IsDead || playerTransform == null) return;
 
+        if (enemyAnimation != null && (enemyAnimation.IsBaseHurting || enemyAnimation.IsAttacking))
+        {
+            if (agent != null && agent.enabled)
+            {
+                agent.isStopped = true;
+                agent.velocity = Vector3.zero; 
+            }
+            enemyAnimation.SetMoveSpeed(0f);
+
+            RotateTowardTarget();
+            return; 
+        }
+
         switch (currentState)
         {
             case EnemyState.Idle: HandleIdle(); break;

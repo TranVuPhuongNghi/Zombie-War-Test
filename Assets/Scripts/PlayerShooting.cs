@@ -28,6 +28,8 @@ public class PlayerShooting : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        if (playerAnimation != null && playerAnimation.IsBaseHurting) return;
+
         HandleAutoDrawGunWhenShootWithoutDrawFirst();
 
         if (currentWeaponStrategy == null || !weaponManager.IsGunInHand) return;

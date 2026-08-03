@@ -5,12 +5,22 @@ using UnityEngine.AI;
 
 public class EnemyAnimation : CharacterAnimation
 {
-    private static readonly int attackTriggerHash = Animator.StringToHash("isAttacking");
+    private static readonly int attackHash = Animator.StringToHash("isAttacking");
+
+    public virtual bool IsAttacking
+    {
+        get
+        {
+            if (animator == null) return false;
+            AnimatorStateInfo stateInfo = animator.GetCurrentAnimatorStateInfo(0);
+            return (stateInfo.shortNameHash == attackHash || stateInfo.IsTag("Attack")) && stateInfo.normalizedTime < 1.0f;
+        }
+    }
 
     public void TriggerAttackAnimation()
     {
         if (animator == null) return;
-        animator.SetTrigger(attackTriggerHash);
+        animator.SetTrigger(attackHash);
     }
 
     public override void TriggerTakeDamageAnimation()

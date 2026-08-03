@@ -91,6 +91,11 @@ public class PlayerController : MonoBehaviour
             accelRate * Time.deltaTime
             );
 
+        if (playerAnimation != null && playerAnimation.IsBaseHurting)
+        {
+            return;
+        }
+
         characterController.Move(currentVelocity * Time.deltaTime);
 
         if (rotateWhenMoveByInput)
